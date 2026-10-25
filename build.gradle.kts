@@ -39,8 +39,8 @@ tasks.test {
     useJUnitPlatform()
 }
 
-// Publishing waits for the package's own repository and Maven Central
-// credentials; the coordinates are settled here so nothing changes then.
+// Maven Central needs signing and Sonatype credentials on top of this; the
+// coordinates and POM are settled so that step adds nothing here.
 publishing {
     publications {
         create<MavenPublication>("maven") {
@@ -49,10 +49,15 @@ publishing {
             pom {
                 name.set("Diver Push")
                 description.set("Register push tokens and report notification opens with Diver Push.")
+                url.set("https://github.com/usediver/diver-push-android")
                 licenses {
                     license {
                         name.set("MIT")
+                        url.set("https://opensource.org/licenses/MIT")
                     }
+                }
+                scm {
+                    url.set("https://github.com/usediver/diver-push-android")
                 }
             }
         }
