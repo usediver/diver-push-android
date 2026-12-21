@@ -6,7 +6,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 // jar like any other. Bytecode targets Java 8 for the widest reach.
 plugins {
     kotlin("jvm") version "2.1.0"
-    `maven-publish`
+    id("com.vanniktech.maven.publish") version "0.34.0"
 }
 
 group = "com.usediver"
@@ -32,34 +32,44 @@ kotlin {
 java {
     sourceCompatibility = JavaVersion.VERSION_1_8
     targetCompatibility = JavaVersion.VERSION_1_8
-    withSourcesJar()
 }
 
 tasks.test {
     useJUnitPlatform()
 }
 
-// Maven Central needs signing and Sonatype credentials on top of this; the
-// coordinates and POM are settled so that step adds nothing here.
-publishing {
-    publications {
-        create<MavenPublication>("maven") {
-            artifactId = "push"
-            from(components["java"])
-            pom {
-                name.set("Diver Push")
-                description.set("Register push tokens and report notification opens with Diver Push.")
-                url.set("https://github.com/usediver/diver-push-android")
-                licenses {
-                    license {
-                        name.set("MIT")
-                        url.set("https://opensource.org/licenses/MIT")
-                    }
-                }
-                scm {
-                    url.set("https://github.com/usediver/diver-push-android")
-                }
+// Publishes to Maven Central through the Central Portal. The release workflow
+// passes the portal token and the signing key as Gradle properties; without a
+// key (a local publishToMavenLocal) the artifacts go unsigned.
+mavenPublishing {
+    publishToMavenCentral(automaticRelease = true)
+    if (providers.gradleProperty("signingInMemoryKey").isPresent) signAllPublications()
+
+    coordinates("com.usediver", "push", version.toString())
+
+    pom {
+        name.set("Diver Push")
+        description.set("Register push tokens and report notification opens with Diver Push.")
+        inceptionYear.set("2026")
+        url.set("https://github.com/usediver/diver-push-android")
+        licenses {
+            license {
+                name.set("MIT")
+                url.set("https://opensource.org/licenses/MIT")
+                distribution.set("repo")
             }
+        }
+        developers {
+            developer {
+                id.set("mikkelet")
+                name.set("Mikkel Thygesen")
+                url.set("https://github.com/Mikkelet")
+            }
+        }
+        scm {
+            url.set("https://github.com/usediver/diver-push-android")
+            connection.set("scm:git:git://github.com/usediver/diver-push-android.git")
+            developerConnection.set("scm:git:ssh://git@github.com/usediver/diver-push-android.git")
         }
     }
 }
