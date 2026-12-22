@@ -11,7 +11,8 @@ on:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    # The self-hosted runner, unless the CI_RUNNER variable names another.
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '["self-hosted"]') }}
     permissions:
       contents: read
     steps:
